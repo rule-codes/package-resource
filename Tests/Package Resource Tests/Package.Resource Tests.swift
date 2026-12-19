@@ -13,7 +13,7 @@ extension Package.Resource.Test {
     static let target: Package.Target.Name = "Package Resource Tests"
 
     static func bundle() throws(Package.Resource.Error) -> Package.Resource.Bundle {
-        try Package.Resource.Bundle(package: package, target: target)
+        try unsafe Package.Resource.Bundle(package: package, target: target)
     }
 
     static func bytes(_ text: Swift.String) -> [Byte] {
@@ -63,7 +63,7 @@ extension Package.Resource.Test.`Edge Case` {
     @Test
     func `a missing target gives the bundle error with the places looked at`() {
         #expect {
-            _ = try Package.Resource.Bundle(package: Package.Resource.Test.package, target: "Absent Target")
+            _ = try unsafe Package.Resource.Bundle(package: Package.Resource.Test.package, target: "Absent Target")
         } throws: { error in
             guard case .bundle(let places) = error as? Package.Resource.Error else { return false }
             return !places.isEmpty && places.allSatisfy { $0.string.contains("package-resource_Absent Target") }

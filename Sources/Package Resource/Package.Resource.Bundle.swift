@@ -16,9 +16,7 @@ extension Package.Resource {
 
 extension Package.Resource.Bundle {
 
-    @safe
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the address names the image that holds the caller's code (#dsohandle); it is given to dladdr and never read.
+    @unsafe
     public init(
         package: Package.Name,
         target: Package.Target.Name,
