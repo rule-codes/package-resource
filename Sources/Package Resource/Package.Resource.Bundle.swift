@@ -73,15 +73,16 @@ extension Package.Resource.Bundle {
             } catch {
                 return nil
             }
-            var folder = image.parent
-            var walked = image.parent
-            while let path = walked {
-                if path.string.hasSuffix(".xctest") {
-                    folder = path.parent
-                }
-                walked = path.parent
+            let full = image.string
+            guard let mark = full.firstRange(of: ".xctest/") else {
+                return image.parent
             }
-            return folder
+            let bundle: Swift.String = Swift.String(full[..<mark.upperBound].dropLast())
+            do throws(Path.Error) {
+                return try File.Path(validating: bundle).parent
+            } catch {
+                return image.parent
+            }
         #else
             return nil
         #endif
