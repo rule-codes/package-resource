@@ -2,7 +2,7 @@ public import File_System
 
 extension Package.Resource {
 
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case bundle(missing: [File.Path])
 

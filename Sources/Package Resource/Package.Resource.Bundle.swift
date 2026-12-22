@@ -88,3 +88,6 @@ extension Package.Resource.Bundle {
         #endif
     }
 }
+
+extension Package.Resource.Bundle: Swift.Equatable {}
+extension Package.Resource.Bundle: Swift.Hashable {}
