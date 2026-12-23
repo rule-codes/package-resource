@@ -11,3 +11,5 @@ extension Package.Resource {
         case read(File.Path, File.System.Read.Full.Error)
     }
 }
+
+extension Package.Resource.Error: Swift.Equatable {}
