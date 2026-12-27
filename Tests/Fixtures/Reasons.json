@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Package Resource/Package.Resource.Bundle.swift folder index",
+    "digest": "01232243b4a955d2-4c96082d7adb1d04",
+    "claim": "safe",
+    "reason": "The slice starts at the lower bound of a range that `firstRange(of:)` found in `full` itself, or at `full.endIndex` where it found none. `full` is a constant, so both are positions in it.",
+    "writer": 9614
+  },
+  {
+    "place": "Sources/Package Resource/Package.Resource.Bundle.swift folder range",
+    "digest": "b229c282eb16e7ff-4c96082d7adb1d04",
+    "claim": "safe",
+    "reason": "The upper bound is the `Swift.max(1, …)` of this line, so it is at least 1 and never below the 0 it starts from.",
+    "writer": 9614
+  }
+]
