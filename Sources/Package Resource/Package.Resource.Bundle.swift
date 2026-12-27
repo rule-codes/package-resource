@@ -73,11 +73,13 @@ extension Package.Resource.Bundle {
             } catch {
                 return nil
             }
-            var place: File.Path? = image
-            while let current = place, !current.string.hasSuffix(".xctest") {
-                place = current.parent
+            let full = image.string
+            let inner = full[(full.firstRange(of: ".xctest/")?.lowerBound ?? full.endIndex)...]
+            var folder: File.Path? = image
+            for _ in 0..<Swift.max(1, inner.split(separator: "/").count) {
+                folder = folder?.parent
             }
-            return (place ?? image).parent
+            return folder
         #else
             return nil
         #endif
