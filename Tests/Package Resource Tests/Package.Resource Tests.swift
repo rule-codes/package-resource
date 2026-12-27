@@ -1,6 +1,10 @@
 import Package_Resource
 import Testing
 
+#if os(Linux)
+    import Foundation
+#endif
+
 extension Package.Resource {
     @Suite struct Test {
         @Suite struct Unit {}
@@ -69,4 +73,43 @@ extension Package.Resource.Test.`Edge Case` {
             return !places.isEmpty && places.allSatisfy { $0.string.contains("package-resource_Absent Target") }
         }
     }
+
+    @Test
+    func `a name that no path can hold gives the bundle error with no place looked at`() {
+        #expect(throws: Package.Resource.Error.bundle(missing: [])) {
+            _ = try unsafe Package.Resource.Bundle(package: "package\0resource", target: Package.Resource.Test.target)
+        }
+    }
+
+    @Test
+    func `an address in no image gives the bundle error with no place looked at`() {
+        let nowhere = unsafe UnsafeRawPointer(bitPattern: 1).unsafelyUnwrapped
+        #expect(throws: Package.Resource.Error.bundle(missing: [])) {
+            _ = try unsafe Package.Resource.Bundle(package: Package.Resource.Test.package, target: Package.Resource.Test.target, image: nowhere)
+        }
+    }
+
+    #if os(Linux)
+        @Test
+        func `an image that is no file gives the bundle error with no place looked at`() throws {
+            let maps = try Swift.String(contentsOfFile: "/proc/self/maps", encoding: .utf8)
+            let line = try #require(maps.split(separator: "\n").first { $0.hasSuffix("[vdso]") })
+            let start = try #require(UInt(line.prefix { $0 != "-" }, radix: 16))
+            let kernel = unsafe UnsafeRawPointer(bitPattern: start).unsafelyUnwrapped
+            #expect(throws: Package.Resource.Error.bundle(missing: [])) {
+                _ = try unsafe Package.Resource.Bundle(package: Package.Resource.Test.package, target: Package.Resource.Test.target, image: kernel)
+            }
+        }
+
+        @Test
+        func `a library's bundle is looked for in the library's folder`() throws {
+            let library = unsafe unsafeBitCast(Int.self as Any.Type, to: UnsafeRawPointer.self)
+            #expect {
+                _ = try unsafe Package.Resource.Bundle(package: Package.Resource.Test.package, target: Package.Resource.Test.target, image: library)
+            } throws: { error in
+                guard case .bundle(let places) = error as? Package.Resource.Error else { return false }
+                return places.count == 3 && places.allSatisfy { $0.string.contains("/lib/swift/linux/package-resource_") }
+            }
+        }
+    #endif
 }

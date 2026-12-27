@@ -67,22 +67,17 @@ extension Package.Resource.Bundle {
             guard let text = unsafe Loader.Image.path(containing: address) else {
                 return nil
             }
-            var image = File.Path(text.span)
+            let image: File.Path
             do throws(File.System.Canonical.Error) {
-                image = try File.System.Canonical.resolve(image)
+                image = try File.System.Canonical.resolve(File.Path(text.span))
             } catch {
                 return nil
             }
-            let full = image.string
-            guard let mark = full.firstRange(of: ".xctest/") else {
-                return image.parent
+            var place: File.Path? = image
+            while let current = place, !current.string.hasSuffix(".xctest") {
+                place = current.parent
             }
-            let bundle: Swift.String = Swift.String(full[..<mark.upperBound].dropLast())
-            do throws(Path.Error) {
-                return try File.Path(validating: bundle).parent
-            } catch {
-                return image.parent
-            }
+            return (place ?? image).parent
         #else
             return nil
         #endif
